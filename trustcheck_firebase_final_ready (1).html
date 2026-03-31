@@ -1,0 +1,3364 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrustCheck AI — Job Scam Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --red: #FF2D55;
+      --red-dark: #C4002D;
+      --red-glow: rgba(255, 45, 85, 0.15);
+      --amber: #FF9F0A;
+      --green: #30D158;
+      --bg: #0A0A0F;
+      --bg2: #11111A;
+      --bg3: #1A1A28;
+      --surface: #1E1E2E;
+      --surface2: #252538;
+      --border: rgba(255, 255, 255, 0.07);
+      --border2: rgba(255, 255, 255, 0.12);
+      --text: #F0F0F8;
+      --text2: #9090B0;
+      --text3: #5A5A78;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── ANIMATED BG ─── */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 45, 85, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 45, 85, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    .bg-radial {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(ellipse 70% 50% at 50% -10%, rgba(255, 45, 85, 0.12), transparent);
+      pointer-events: none;
+    }
+
+    /* ─── LAYOUT ─── */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 0 48px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 60px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 44px;
+      height: 44px;
+      background: var(--red);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 30px var(--red-glow);
+      flex-shrink: 0;
+    }
+
+    .logo-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 2px;
+      color: var(--text);
+    }
+
+    .logo-name span {
+      color: var(--red);
+    }
+
+    .header-badge {
+      background: rgba(255, 45, 85, 0.1);
+      border: 1px solid rgba(255, 45, 85, 0.3);
+      color: var(--red);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      padding: 6px 14px;
+      border-radius: 100px;
+      text-transform: uppercase;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      text-align: center;
+      margin-bottom: 60px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text2);
+      margin-bottom: 24px;
+    }
+
+    .hero-eyebrow .dot {
+      width: 6px;
+      height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(52px, 10vw, 96px);
+      letter-spacing: 4px;
+      line-height: 0.9;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 em {
+      color: var(--red);
+      font-style: normal;
+      display: block;
+    }
+
+    .hero p {
+      font-size: 17px;
+      color: var(--text2);
+      max-width: 520px;
+      margin: 0 auto 8px;
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    .stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      margin-top: 36px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      letter-spacing: 1px;
+      color: var(--red);
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text3);
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-div {
+      width: 1px;
+      height: 36px;
+      background: var(--border2);
+    }
+
+    /* ─── MAIN CARD ─── */
+    .main-card {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 24px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+
+    .card-header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .card-header-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .card-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 4px;
+      margin: 0 auto;
+    }
+
+    .tab-btn {
+      padding: 8px 20px;
+      border-radius: 100px;
+      border: none;
+      background: transparent;
+      color: var(--text2);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--red);
+      color: white;
+      box-shadow: 0 2px 12px rgba(255, 45, 85, 0.4);
+    }
+
+    /* ─── TAB PANES ─── */
+    .tab-pane {
+      display: none;
+      padding: 28px;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* ─── INPUT AREA ─── */
+    .input-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    textarea {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      padding: 18px;
+      min-height: 250px;
+      /* thoda bada kar diya */
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      border-color: rgba(255, 45, 85, 0.5);
+    }
+
+    textarea::placeholder {
+      color: var(--text3);
+    }
+
+    .samples-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .sample-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+
+    .sample-card:hover {
+      border-color: var(--border2);
+      transform: translateY(-2px);
+    }
+
+    .sample-card-icon {
+      font-size: 20px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .sample-card-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .sample-card-desc {
+      font-size: 11px;
+      color: var(--text3);
+    }
+
+    /* ─── URL INPUT ─── */
+    .url-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .url-input {
+      flex: 1;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      padding: 14px 18px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .url-input:focus {
+      border-color: rgba(255, 45, 85, 0.5);
+    }
+
+    .url-input::placeholder {
+      color: var(--text3);
+    }
+
+    /* ─── COMPANY LOOKUP ─── */
+    .company-lookup {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    /* ─── ANALYZE BUTTON ─── */
+    .analyze-btn {
+      width: Private;
+      padding: 18px;
+      background: var(--red);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+      margin-top: 20px;
+      letter-spacing: 0.3px;
+    }
+
+    .analyze-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, transparent 60%);
+    }
+
+    .analyze-btn:hover {
+      background: var(--red-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(255, 45, 85, 0.4);
+    }
+
+    .analyze-btn:active {
+      transform: scale(0.98);
+    }
+
+    .analyze-btn:disabled {
+      background: var(--bg3);
+      color: var(--text3);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .analyze-btn:disabled::before {
+      display: none;
+    }
+
+    /* ─── LOADER ─── */
+    .loader-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .ld {
+      width: 8px;
+      height: 8px;
+      background: white;
+      border-radius: 50%;
+      animation: ld 0.8s infinite alternate;
+    }
+
+    .ld:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .ld:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes ld {
+      from {
+        transform: scale(0.6);
+        opacity: 0.4;
+      }
+
+      to {
+        transform: scale(1.2);
+        opacity: 1;
+      }
+    }
+
+    /* ─── RESULT SECTION ─── */
+    #resultSection {
+      display: none;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .result-hero {
+      border-radius: 20px;
+      padding: 36px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .result-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.05;
+      background-image: repeating-linear-gradient(45deg, currentColor 0, currentColor 1px, transparent 0, transparent 50%);
+      background-size: 10px 10px;
+    }
+
+    .risk-gauge {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      flex-shrink: 0;
+    }
+
+    .risk-gauge svg {
+      transform: rotate(-90deg);
+    }
+
+    .gauge-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.1);
+      stroke-width: 10;
+    }
+
+    .gauge-fill {
+      fill: none;
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .gauge-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px;
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+
+    .gauge-sub {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      opacity: 0.7;
+    }
+
+    .result-info {}
+
+    .result-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      border: 1px solid currentColor;
+    }
+
+    .result-verdict {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 38px;
+      letter-spacing: 2px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .result-tagline {
+      font-size: 15px;
+      opacity: 0.75;
+      font-weight: 300;
+      line-height: 1.5;
+    }
+
+    /* ─── RESULT GRID ─── */
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .result-grid.triple {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .r-card {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .r-card-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .r-card-title-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .flag-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text2);
+    }
+
+    .flag-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .flag-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    /* ─── METER BAR ─── */
+    .meter-row {
+      margin-bottom: 14px;
+    }
+
+    .meter-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .meter-label {
+      font-size: 12px;
+      color: var(--text2);
+    }
+
+    .meter-value {
+      font-size: 12px;
+      font-weight: 700;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .meter-track {
+      height: 6px;
+      background: var(--bg2);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: Private;
+      border-radius: 100px;
+      transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ─── VERDICT BOX ─── */
+    .verdict-box {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .verdict-box p {
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--text2);
+      font-weight: 300;
+    }
+
+    .verdict-box p strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* ─── TIPS SECTION ─── */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .tip-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 18px;
+    }
+
+    .tip-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px;
+      letter-spacing: 1px;
+      color: var(--border2);
+      display: block;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .tip-text {
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.6;
+    }
+
+    /* ─── GEMINI BADGE ─── */
+    .gemini-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      background: linear-gradient(135deg, rgba(66, 133, 244, 0.08), rgba(52, 168, 83, 0.08), rgba(234, 67, 53, 0.08), rgba(251, 188, 4, 0.08));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 16px;
+    }
+
+    .gemini-badge strong {
+      color: var(--text2);
+    }
+
+    /* ─── HISTORY SECTION ─── */
+    .history-section {
+      margin-top: 48px;
+      animation: fadeUp 0.6s 0.4s ease both;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 24px;
+      letter-spacing: 2px;
+      color: var(--text);
+    }
+
+    .clear-btn {
+      background: transparent;
+      border: 1px solid var(--border2);
+      color: var(--text3);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 100px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .clear-btn:hover {
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .history-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .history-item:hover {
+      border-color: var(--border2);
+      transform: translateY(-2px);
+    }
+
+    .history-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .history-item.scam::before {
+      background: var(--red);
+    }
+
+    .history-item.suspicious::before {
+      background: var(--amber);
+    }
+
+    .history-item.safe::before {
+      background: var(--green);
+    }
+
+    .history-score {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 1px;
+    }
+
+    .history-verdict {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .history-text {
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 8px;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .history-time {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 10px;
+    }
+
+    .empty-history {
+      text-align: center;
+      padding: 48px;
+      color: var(--text3);
+      font-size: 14px;
+      background: var(--surface);
+      border: 1px dashed var(--border2);
+      border-radius: 16px;
+    }
+
+    /* ─── FEATURES STRIP ─── */
+    .features-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 40px;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+
+    .feature-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 16px;
+      text-align: center;
+    }
+
+    .feature-icon {
+      font-size: 24px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .feature-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .feature-desc {
+      font-size: 11px;
+      color: var(--text3);
+      line-height: 1.5;
+    }
+
+    /* ─── ERROR ─── */
+    .error-bar {
+      display: none;
+      background: rgba(255, 45, 85, 0.08);
+      border: 1px solid rgba(255, 45, 85, 0.35);
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 13px;
+      color: #ff6b81;
+      margin-top: 12px;
+      align-items: flex-start;
+      gap: 10px;
+      white-space: pre-wrap;
+      line-height: 1.7;
+    }
+
+    /* ─── MODAL ─── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      padding: 32px;
+      max-width: 500px;
+      width: Private;
+      position: relative;
+    }
+
+    .modal h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: var(--text2);
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    .modal input {
+      width: Private;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      padding: 14px;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .modal input::placeholder {
+      color: var(--text3);
+    }
+
+    .modal textarea {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      padding: 14px;
+      outline: none;
+      margin-bottom: 14px;
+      min-height: 180px;
+      resize: vertical;
+    }
+
+    .modal textarea::placeholder {
+      color: var(--text3);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: transparent;
+      border: none;
+      color: var(--text3);
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+    }
+
+    .modal-save-btn {
+      width: Private;
+      padding: 14px;
+      background: var(--red);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-note {
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .modal-note a {
+      color: var(--red);
+    }
+
+    /* ─── TOAST ─── */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 100px;
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 500;
+      z-index: 200;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      Private {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      text-align: center;
+      padding: 40px 0 20px;
+      font-size: 13px;
+      color: var(--text3);
+      border-top: 1px solid var(--border);
+      margin-top: 60px;
+    }
+
+    footer strong {
+      color: var(--text2);
+    }
+
+    /* ─── SHARE BTN ─── */
+    .action-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .action-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border2);
+      background: var(--bg2);
+      color: var(--text2);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .action-btn:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+
+    /* ─── HACKATHON POLISH ─── */
+    .hero h1 {
+      text-shadow: 0 10px 40px rgba(255, 45, 85, 0.18);
+    }
+
+    .main-card,
+    .r-card,
+    .verdict-box,
+    .feature-item,
+    .history-item,
+    .tip-card {
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.24);
+    }
+
+    .main-card {
+      background: linear-gradient(180deg, rgba(30, 30, 46, 0.96), rgba(21, 21, 34, 0.98));
+    }
+
+    .hero-cta-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .hero-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text2);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .hero-chip strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .quickproof-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 18px 0 26px;
+    }
+
+    .quickproof-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.015));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .quickproof-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text3);
+      margin-bottom: 10px;
+    }
+
+    .quickproof-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 34px;
+      letter-spacing: 1px;
+      color: var(--text);
+    }
+
+    .quickproof-text {
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text2);
+    }
+
+    .section-panel {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 22px;
+      padding: 28px;
+      margin-top: 22px;
+    }
+
+    .how-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .how-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .how-step {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 45, 85, 0.12);
+      color: var(--red);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .how-card h3 {
+      font-size: 15px;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .how-card p {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text2);
+    }
+
+    .card-header {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0));
+    }
+
+    .input-caption {
+      font-size: 12px;
+      color: var(--text3);
+      line-height: 1.6;
+      margin: 10px 0 0;
+    }
+
+    .analyze-btn {
+      background: linear-gradient(135deg, #FF2D55 0%, #D10037 100%);
+      box-shadow: 0 18px 40px rgba(255, 45, 85, 0.24);
+    }
+
+    .analyze-btn:hover {
+      box-shadow: 0 20px 50px rgba(255, 45, 85, 0.32);
+    }
+
+    .security-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text3);
+      text-align: center;
+    }
+
+    .result-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0 0;
+    }
+
+    .result-kpi {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .result-kpi-label {
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 6px;
+    }
+
+    .result-kpi-value {
+      font-size: 14px;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .result-source {
+      margin-top: 14px;
+      font-size: 12px;
+      color: rgba(240, 240, 248, 0.72);
+    }
+
+    .card-subtitle {
+      color: var(--text3);
+      font-size: 12px;
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 860px) {
+
+      .quickproof-grid,
+      .how-grid,
+      .result-kpis {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 640px) {
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .result-grid.triple {
+        grid-template-columns: 1fr;
+      }
+
+      .features-strip {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .tips-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .samples-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .result-hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .risk-gauge {
+        margin: 0 auto;
+      }
+
+      .hero-cta-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .card-tabs {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .tab-btn {
+        padding: 8px 14px;
+      }
+    }
+
+    /* ─── AUTH EXPERIENCE ─── */
+    .auth-shell {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px;
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 45, 85, 0.18), transparent 28%),
+        radial-gradient(circle at 80% 0%, rgba(66, 133, 244, 0.14), transparent 25%),
+        rgba(5, 5, 10, 0.86);
+      backdrop-filter: blur(12px);
+    }
+
+    .auth-shell.show {
+      display: flex;
+    }
+
+    .auth-card {
+      width: min(1040px, 100%);
+      min-height: 640px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      background: rgba(20, 20, 30, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    .auth-brand {
+      position: relative;
+      padding: 42px;
+      background:
+        linear-gradient(180deg, rgba(255, 45, 85, 0.10), rgba(255, 45, 85, 0.02)),
+        linear-gradient(135deg, #131320 0%, #171728 50%, #11111A 100%);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .auth-brand::after {
+      content: '';
+      position: absolute;
+      inset: auto -40px -40px auto;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 45, 85, 0.14), transparent 65%);
+      pointer-events: none;
+    }
+
+    .auth-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text2);
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      margin-bottom: 22px;
+    }
+
+    .auth-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(52px, 7vw, 82px);
+      line-height: 0.9;
+      letter-spacing: 3px;
+      margin-bottom: 18px;
+    }
+
+    .auth-title span {
+      color: var(--red);
+      display: block;
+    }
+
+    .auth-copy {
+      max-width: 460px;
+      color: var(--text2);
+      font-size: 16px;
+      line-height: 1.8;
+      margin-bottom: 28px;
+    }
+
+    .auth-points {
+      display: grid;
+      gap: 12px;
+      max-width: 500px;
+    }
+
+    .auth-point {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .auth-point strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .auth-point span {
+      color: var(--text2);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .auth-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-top: 6px;
+      background: var(--red);
+      box-shadow: 0 0 0 6px rgba(255, 45, 85, 0.12);
+      flex-shrink: 0;
+    }
+
+    .auth-form-wrap {
+      padding: 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .auth-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .auth-mini {
+      color: var(--text3);
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .auth-skip {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: transparent;
+      color: var(--text2);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .auth-skip:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .auth-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+
+
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: var(--text2);
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .auth-tab.active {
+      background: var(--red);
+      color: white;
+      box-shadow: 0 6px 18px rgba(255, 45, 85, 0.28);
+    }
+
+    .google-wrap {
+      margin: 15px 0 25px;
+    }
+
+    .google-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #ff2d55, #ff4d6d);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      margin-bottom: 25px;
+    }
+
+    .google-btn img {
+      width: 18px;
+      height: 18px;
+      filter: brightness(0) invert(1);
+      /* icon white */
+    }
+
+    .google-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 45, 85, 0.4);
+    }
+
+    .divider {
+      text-align: center;
+      color: #888;
+      font-size: 12px;
+      margin: 12px 0;
+      position: relative;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      height: 1px;
+      width: 40%;
+      background: #333;
+      position: absolute;
+      top: 50%;
+    }
+
+    .divider::before {
+      left: 0;
+    }
+
+    .divider::after {
+      right: 0;
+    }
+
+    .auth-heading {
+      font-size: 30px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .auth-sub {
+      color: var(--text2);
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 22px;
+    }
+
+    .auth-panel {
+      display: none;
+    }
+
+    .auth-panel.active {
+      display: block;
+    }
+
+    .auth-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .auth-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .auth-field label {
+      color: var(--text2);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .auth-field input {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      color: var(--text);
+      padding: 14px 16px;
+      font-size: 14px;
+      outline: none;
+      transition: 0.2s ease;
+    }
+
+    .auth-field input:focus {
+      border-color: rgba(255, 45, 85, 0.5);
+      box-shadow: 0 0 0 4px rgba(255, 45, 85, 0.08);
+    }
+
+    .auth-submit {
+      width: 100%;
+      margin-top: 8px;
+      padding: 15px 16px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 14px 30px rgba(255, 45, 85, 0.22);
+    }
+
+    .auth-note {
+      color: var(--text3);
+      font-size: 12px;
+      line-height: 1.7;
+      margin-top: 14px;
+    }
+
+    .auth-message {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 45, 85, 0.08);
+      border: 1px solid rgba(255, 45, 85, 0.22);
+      color: #ff9aaa;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .user-pill {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(255, 45, 85, 0.2), rgba(255, 45, 85, 0.5));
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .user-meta {
+      line-height: 1.1;
+    }
+
+    .user-name {
+      display: block;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .user-role {
+      color: var(--text3);
+      font-size: 10px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .header-link-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #9090B0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 12px;
+      font-family: DM Sans, sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .header-link-btn:hover {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .site-hidden {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .auth-card {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+
+      .auth-brand {
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .auth-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .auth-form-wrap {
+        padding: 24px;
+      }
+
+      .auth-brand {
+        padding: 28px 24px;
+      }
+
+      .auth-title {
+        font-size: 52px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="bg-grid"></div>
+  <div class="bg-radial"></div>
+
+
+  <div class="auth-shell show" id="authShell">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-badge">Secure onboarding • Student-safe product demo</div>
+        <h1 class="auth-title">Trust<span>Check</span> Access</h1>
+        <p class="auth-copy">Add a polished entry experience to make the project feel like a real product. Users can
+          create a demo account, sign in locally, and continue to the scam detection dashboard.</p>
+
+        <div class="auth-points">
+          <div class="auth-point">
+            <div class="auth-dot"></div>
+            <div><strong>Professional first impression</strong><span>A clean onboarding layer makes the app look more
+                like a complete website during judging.</span></div>
+          </div>
+          <div class="auth-point">
+            <div class="auth-dot"></div>
+            <div><strong>Zero backend required</strong><span>This login experience is fully frontend-based and stores
+                the demo session in the browser.</span></div>
+          </div>
+          <div class="auth-point">
+            <div class="auth-dot"></div>
+            <div><strong>Fast to demo</strong><span>Use sign up, sign in, or continue as guest without changing your
+                core scam analysis flow.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-form-wrap">
+        <div class="auth-top-row">
+          <span class="auth-mini">Welcome to TrustCheck AI</span>
+          <button class="auth-skip" onclick="continueAsGuest()">Continue as guest</button>
+        </div>
+
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="loginTabBtn" onclick="switchAuthTab('login')">Sign In</button>
+          <button class="auth-tab" id="signupTabBtn" onclick="switchAuthTab('signup')">Create Account</button>
+        </div>
+
+        <div class="divider">OR</div>
+
+        <div class="google-wrap">
+          <button onclick="googleLogin()" class="google-btn">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg">
+            Continue with Google
+          </button>
+        </div>
+
+        <div class="auth-panel active" id="loginPanel">
+          <div class="auth-heading">Sign in to your workspace</div>
+          <div class="auth-sub">Access your dashboard and keep your local scan history linked to this browser session.
+          </div>
+
+          <div class="auth-field">
+            <label for="loginEmail">Email address</label>
+            <input id="loginEmail" type="email" placeholder="you@example.com">
+          </div>
+          <div class="auth-field">
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" type="password" placeholder="Enter your password">
+          </div>
+          <button class="auth-submit" onclick="handleLogin()">Sign In</button>
+        </div>
+
+        <div class="auth-panel" id="signupPanel">
+          <div class="auth-heading">Create a demo account</div>
+          <div class="auth-sub">Set up a simple local profile to make the project feel like a complete website during
+            presentation.</div>
+
+          <div class="auth-grid">
+            <div class="auth-field">
+              <label for="signupName">Full name</label>
+              <input id="signupName" type="text" placeholder="Aarav Sharma">
+            </div>
+            <div class="auth-field">
+              <label for="signupRole">Role</label>
+              <input id="signupRole" type="text" placeholder="Student / Job seeker">
+            </div>
+          </div>
+          <div class="auth-field">
+            <label for="signupEmail">Email address</label>
+            <input id="signupEmail" type="email" placeholder="you@example.com">
+          </div>
+          <div class="auth-field">
+            <label for="signupPassword">Password</label>
+            <input id="signupPassword" type="password" placeholder="Create a password">
+          </div>
+          <button class="auth-submit" onclick="handleSignup()">Create Account</button>
+        </div>
+
+        <div class="auth-message" id="authMessage"></div>
+        <div class="auth-note">Note: Firebase Authentication and Firestore are wired in. Add your Firebase config in the
+          script to enable real cloud login and synced scan history.</div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="wrapper site-hidden" id="siteWrapper">
+
+    <!-- HEADER -->
+    <header>
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L3 6.5v5C3 16.75 7 21.4 12 23c5-1.6 9-6.25 9-11.5v-5L12 2z" fill="rgba(255,255,255,0.2)"
+              stroke="white" stroke-width="1.5" />
+            <path d="M9 12l2 2.5 4-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <span class="logo-name">Trust<span>Check</span> AI</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+        <div class="user-pill" id="userPill">
+          <div class="user-avatar" id="userAvatar">TC</div>
+          <div class="user-meta">
+            <span class="user-name" id="userName">Guest User</span>
+            <span class="user-role" id="userRole">Local session</span>
+          </div>
+        </div>
+        <button class="header-link-btn" id="authActionBtn" onclick="openAuthFromHeader()">Sign In</button>
+        <div class="header-badge">Student Safety AI</div>
+      </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-eyebrow">
+        <div class="dot"></div>
+        AI-powered • Real-time Analysis • Built for Safer Careers
+      </div>
+      <h1>
+        Detect
+        <em>Job Scams</em>
+      </h1>
+      <p>Protect students and job seekers from fraudulent opportunities. Paste any job post, offer letter, recruiter
+        message, or internship listing for an instant AI-powered trust assessment.</p>
+
+      <div class="hero-cta-row">
+        <div class="hero-chip"><strong>For Students</strong> Internship, job, and recruiter checks</div>
+        <div class="hero-chip"><strong>Instant Output</strong> Risk score, red flags, and next steps</div>
+        <div class="hero-chip"><strong>Private by Design</strong> History stays in your browser</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat">
+          <span class="stat-num">AI + Rules</span>
+          <span class="stat-label">Detection Engine</span>
+        </div>
+        <div class="stat-div"></div>
+        <div class="stat">
+          <span class="stat-num">2.3s</span>
+          <span class="stat-label">Fast Scan</span>
+        </div>
+        <div class="stat-div"></div>
+        <div class="stat">
+          <span class="stat-num">50+</span>
+          <span class="stat-label">Risk Signals</span>
+        </div>
+        <div class="stat-div"></div>
+        <div class="stat">
+          <span class="stat-num">Private</span>
+          <span class="stat-label">Browser-Only Storage</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES STRIP -->
+    <div class="features-strip">
+      <div class="feature-item">
+        <span class="feature-icon">🔍</span>
+        <div class="feature-name">Deep Text Analysis</div>
+        <div class="feature-desc">Gemini AI checks for 50+ scam patterns</div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">🏢</span>
+        <div class="feature-name">Company Check</div>
+        <div class="feature-desc">Review recruiter and company credibility with context-aware checks</div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">📊</span>
+        <div class="feature-name">Risk Score</div>
+        <div class="feature-desc">Get a precise 0–100 risk score with category-level breakdown</div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">📋</span>
+        <div class="feature-name">Scan History</div>
+        <div class="feature-desc">Save recent scans privately in your browser for quick review</div>
+      </div>
+    </div>
+
+    <div class="quickproof-grid">
+      <div class="quickproof-card">
+        <div class="quickproof-label">Problem</div>
+        <div class="quickproof-value">Students</div>
+        <div class="quickproof-text">are often targeted by fake hiring messages, advance-fee scams, and identity-theft
+          offers disguised as internships.</div>
+      </div>
+      <div class="quickproof-card">
+        <div class="quickproof-label">Solution</div>
+        <div class="quickproof-value">TrustCheck</div>
+        <div class="quickproof-text">turns any job text into a structured trust assessment with a verdict, evidence, and
+          next-step guidance.</div>
+      </div>
+      <div class="quickproof-card">
+        <div class="quickproof-label">Impact</div>
+        <div class="quickproof-value">Faster</div>
+        <div class="quickproof-text">decision-making for students, freshers, and parents before sharing money,
+          documents, or personal data.</div>
+      </div>
+    </div>
+
+    <div class="section-panel">
+      <div class="section-header" style="margin-bottom:16px">
+        <div class="section-title">How It Works</div>
+      </div>
+      <div class="how-grid">
+        <div class="how-card">
+          <div class="how-step">1</div>
+          <h3>Paste the opportunity</h3>
+          <p>Add a job post, recruiter message, offer letter excerpt, or company details exactly as received.</p>
+        </div>
+        <div class="how-card">
+          <div class="how-step">2</div>
+          <h3>Run AI analysis</h3>
+          <p>Gemini evaluates suspicious language, payment demands, urgency signals, identity-theft requests, and
+            credibility cues.</p>
+        </div>
+        <div class="how-card">
+          <div class="how-step">3</div>
+          <h3>Review the verdict</h3>
+          <p>See a risk score, evidence-based red flags, positive signals, and recommended next steps before taking
+            action.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CARD -->
+    <div class="main-card">
+      <div class="card-header">
+        <div class="card-header-dot" style="background:#FF5F57"></div>
+        <div class="card-header-dot" style="background:#FFBD2E; margin-left:6px"></div>
+        <div class="card-header-dot" style="background:#28C840; margin-left:6px"></div>
+        <div class="card-tabs" style="margin-left:20px">
+          <button class="tab-btn active" onclick="switchTab('paste')">📝 Paste Job Text</button>
+          <button class="tab-btn" onclick="switchTab('company')">🏢 Company Lookup</button>
+        </div>
+      </div>
+
+      <!-- PASTE TAB -->
+      <div class="tab-pane active" id="tab-paste">
+        <label class="input-label">Paste a job post, offer letter, recruiter message, or internship listing</label>
+        <textarea id="jobInput" placeholder="Example:
+URGENT HIRING! Work from home
+Earn ₹50,000/week - No experience required
+Pay ₹999 registration fee via UPI to start
+Send Aadhaar + PAN to: scammer@gmail.com
+WhatsApp: +91-9XXXXXXXXX
+
+Paste any real job post, recruiter message, or offer text here..."></textarea>
+        <div class="input-caption">Tip: paste the full message, including salary claims, payment requests, recruiter
+          contact details, and joining instructions for a stronger analysis.</div>
+        <div class="samples-grid">
+          <div class="sample-card" onclick="loadSample('scam')">
+            <span class="sample-card-icon">🚨</span>
+            <span class="sample-card-title">Scam Example</span>
+            <span class="sample-card-desc">Classic fake job with red flags</span>
+          </div>
+          <div class="sample-card" onclick="loadSample('legit')">
+            <span class="sample-card-icon">✅</span>
+            <span class="sample-card-title">Legit Job Post</span>
+            <span class="sample-card-desc">Real company, proper process</span>
+          </div>
+          <div class="sample-card" onclick="loadSample('mixed')">
+            <span class="sample-card-icon">⚠️</span>
+            <span class="sample-card-title">Suspicious Post</span>
+            <span class="sample-card-desc">Mixed signals – hard to tell</span>
+          </div>
+        </div>
+        <button class="analyze-btn" id="analyzeBtn" onclick="handleAnalyze(this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <circle cx="11" cy="11" r="8" stroke="white" stroke-width="2" />
+            <path d="M21 21l-4.35-4.35" stroke="white" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          Analyze Opportunity
+        </button>
+        <button onclick="testConnection(this)"
+          style="width:Private;margin-top:10px;padding:12px;background:transparent;border:1px dashed rgba(255,255,255,0.15);border-radius:12px;color:#5A5A78;font-family:DM Sans,sans-serif;font-size:13px;cursor:pointer;transition:all 0.2s"
+          onmouseover="this.style.borderColor='rgba(255,255,255,0.3)';this.style.color='#9090B0'"
+          onmouseout="this.style.borderColor='rgba(255,255,255,0.15)';this.style.color='#5A5A78'">
+          Test API Connection
+        </button>
+      </div>
+
+      <!-- COMPANY TAB -->
+      <div class="tab-pane" id="tab-company">
+        <label class="input-label">Enter a company or recruiter name</label>
+        <div class="url-row">
+          <input type="text" class="url-input" id="companyInput"
+            placeholder="e.g. 'TCS', 'Infosys', 'QuickHire Pvt Ltd', recruiter name...">
+        </div>
+        <label class="input-label" style="margin-top:20px">Additional context (optional)</label>
+        <textarea id="companyContext" style="min-height:120px"
+          placeholder="Paste recruiter emails, outreach messages, URLs, or any extra context here..."></textarea>
+        <div class="input-caption">Add recruiter email addresses, promised salary, website URLs, or interview steps to
+          improve credibility analysis.</div>
+        <button class="analyze-btn" id="analyzeCompanyBtn" onclick="handleCompanyAnalyze(this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M3 12h4l3-9 4 18 3-9h4" stroke="white" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+          Analyze Company
+        </button>
+      </div>
+
+      <div class="error-bar" id="errorBar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" />
+          <path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <span id="errorMsg"></span>
+      </div>
+    </div>
+
+    <!-- RESULT SECTION -->
+    <div id="resultSection">
+
+      <!-- RISK HERO -->
+      <div class="result-hero" id="resultHero">
+        <div class="risk-gauge">
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle class="gauge-bg" cx="60" cy="60" r="50" />
+            <circle class="gauge-fill" id="gaugeFill" cx="60" cy="60" r="50" stroke-dasharray="314"
+              stroke-dashoffset="314" />
+          </svg>
+          <div class="gauge-text">
+            <span class="gauge-num" id="gaugeNum">0</span>
+            <span class="gauge-sub">RISK</span>
+          </div>
+        </div>
+        <div class="result-info">
+          <div class="result-badge" id="resultBadge">
+            <span id="badgeDot">●</span>
+            <span id="badgeText">ANALYZING</span>
+          </div>
+          <div class="result-verdict" id="resultVerdict">Scanning...</div>
+          <div class="result-tagline" id="resultTagline"></div>
+        </div>
+      </div>
+
+      <!-- ACTION ROW -->
+      <div class="action-row">
+        <button class="action-btn" onclick="copyResult()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="2" />
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" stroke="currentColor" stroke-width="2" />
+          </svg>
+          Copy Report
+        </button>
+        <button class="action-btn" onclick="shareResult()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <circle cx="18" cy="5" r="3" stroke="currentColor" stroke-width="2" />
+            <circle cx="6" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+            <circle cx="18" cy="19" r="3" stroke="currentColor" stroke-width="2" />
+            <path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98" stroke="currentColor" stroke-width="2" />
+          </svg>
+          Share
+        </button>
+        <button class="action-btn" onclick="newScan()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M1 4v6h6M23 20v-6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <path d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" />
+          </svg>
+          New Scan
+        </button>
+      </div>
+
+      <div class="result-kpis">
+        <div class="result-kpi">
+          <div class="result-kpi-label">Primary Threat</div>
+          <div class="result-kpi-value" id="kpiThreat">Analyzing...</div>
+        </div>
+        <div class="result-kpi">
+          <div class="result-kpi-label">Confidence</div>
+          <div class="result-kpi-value" id="kpiConfidence">Analyzing...</div>
+        </div>
+        <div class="result-kpi">
+          <div class="result-kpi-label">Recommended Action</div>
+          <div class="result-kpi-value" id="kpiAction">Analyzing...</div>
+        </div>
+      </div>
+      <div class="result-source" id="resultSource">Source: Gemini AI analysis with structured fallback checks.</div>
+
+      <!-- RISK BREAKDOWN -->
+      <div class="result-grid triple" style="margin-top:16px">
+        <div class="r-card" id="metersCard">
+          <div class="r-card-title">
+            <div class="r-card-title-dot" style="background:#FF9F0A"></div>
+            Risk Breakdown
+          </div>
+          <div class="card-subtitle">See which areas contributed most to the overall trust score.</div>
+          <div id="metersContainer"></div>
+        </div>
+        <div class="r-card" id="redFlagsCard">
+          <div class="r-card-title">
+            <div class="r-card-title-dot" style="background:#FF2D55"></div>
+            Red Flags
+          </div>
+          <div class="card-subtitle">Specific scam indicators found in the supplied content.</div>
+          <div id="redFlagsList"></div>
+        </div>
+        <div class="r-card" id="greenFlagsCard">
+          <div class="r-card-title">
+            <div class="r-card-title-dot" style="background:#30D158"></div>
+            Green Flags
+          </div>
+          <div class="card-subtitle">Positive signals that make the opportunity look more credible.</div>
+          <div id="greenFlagsList"></div>
+        </div>
+      </div>
+
+      <!-- AI ANALYSIS -->
+      <div class="verdict-box" id="verdictBox">
+        <div class="r-card-title" style="margin-bottom:12px">
+          <div class="r-card-title-dot" style="background:#BF5AF2"></div>
+          AI Assessment Summary
+        </div>
+        <p id="fullAnalysis"></p>
+      </div>
+
+      <!-- SAFETY TIPS -->
+      <div class="r-card-title" style="margin-bottom:12px">
+        <div class="r-card-title-dot" style="background:#30D158"></div>
+        Recommended Next Steps
+      </div>
+      <div class="tips-grid" id="tipsGrid"></div>
+
+      <div class="gemini-badge">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L8 8H2l4.5 4-1.7 6L12 15l7.2 3L17 12l4.5-4H16z" fill="url(#g)" stroke="none" />
+          <defs>
+            <linearGradient id="g" x1="0%" y1="0%" x2="Private" y2="Private">
+              <stop offset="0%" style="stop-color:#4285F4" />
+              <stop offset="33%" style="stop-color:#34A853" />
+              <stop offset="66%" style="stop-color:#FBBC04" />
+              <stop offset="Private" style="stop-color:#EA4335" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <strong>Analysis by Google Gemini AI</strong> — Results are AI-generated. Always verify independently.
+      </div>
+
+    </div>
+
+    <!-- SCAN HISTORY -->
+    <div class="history-section">
+      <div class="section-header">
+        <div class="section-title">Scan History</div>
+        <button class="clear-btn" onclick="clearHistory()">Clear All</button>
+      </div>
+      <div class="history-grid" id="historyGrid">
+        <div class="empty-history">No scans yet.<br>Paste a job post above to start scanning!</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    Built for <strong>Hackathon 2026</strong> · Powered by <strong>Google Gemini AI</strong> · Designed to protect
+    students and early-career job seekers
+  </footer>
+
+
+  <!-- TOAST -->
+
+  <div class="modal-overlay" id="firebaseModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeFirebaseModal()">×</button>
+      <h2>Firebase Setup</h2>
+      <p>Paste your Firebase web app config JSON below. This only needs to be done once on this browser.</p>
+      <textarea id="firebaseConfigInput"
+        placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'></textarea>
+      <button class="modal-save-btn" onclick="saveFirebaseConfig()">Save Firebase Config</button>
+      <div class="modal-note">Get this from Firebase Console → Project Settings → Your apps → SDK setup and
+        configuration.</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore-compat.js"></script>
+  <script>
+    // ─── STATE ───────────────────────────────────────────────────────────
+    let currentResult = null;
+    let scanHistory = [];
+    let firebaseApp = null;
+    let firebaseAuth = null;
+    let firebaseDb = null;
+    let firebaseReady = false;
+    let authBootstrapped = false;
+
+    const SAMPLES = {
+      scam: `🔥 URGENT HIRING - WORK FROM HOME 🔥
+Earn ₹40,000 - ₹1,00,000 PER WEEK!!!
+Age: 18-45 | No experience needed | No degree required
+Job Profile: Simply like YouTube videos & share WhatsApp forwards
+Private GUARANTEED income. Zero Risk. Daily Payment via UPI!
+
+TO JOIN: Pay ₹999 registration fee + ₹500 training material fee
+Send Aadhaar card + PAN card + bank account details on WhatsApp
+WhatsApp NOW: +91-98XXXXXXXX (Limited slots - Only 10 left!)
+Registration closes TODAY at midnight ⏰
+Started by: QuickEarn Solutions (Not registered anywhere)`,
+
+      legit: `Software Development Engineer II — Backend
+Flipkart | Bengaluru (Hybrid) | ₹22–35 LPA
+
+About the Role:
+We are looking for a talented SDE-II to join our Payments Infrastructure team. You'll be working on systems that process millions of transactions daily.
+
+Responsibilities:
+• Design and build scalable microservices in Java/Go
+• Own end-to-end delivery of key backend features
+• Collaborate with cross-functional teams (product, design, data)
+• Participate in on-call rotations (1 week/quarter)
+
+Requirements:
+• 3–6 years of backend engineering experience
+• Strong DSA fundamentals
+• Experience with distributed systems
+• BTech/MTech from a reputed institute preferred
+
+Interview Process:
+• Online assessment (90 min, DSA)
+• 3 Technical rounds (system design + coding)
+• 1 HR round
+Apply: careers.flipkart.com/job/SDE2-Backend-2025
+No application fee. We will never ask for money.`,
+
+      mixed: `Digital Marketing Executive – Remote
+MyStartup Hub | ₹15,000–25,000/month + performance bonus
+Location: Private Work From Home
+Openings: 5 immediate
+
+Responsibilities: Manage Instagram/Facebook pages, run paid ads, create reels content, respond to DMs, weekly reporting.
+
+Requirements: Basic English + Hindi. Smartphone + laptop with good internet. Passionate about social media.
+
+NOTE: There is a refundable ₹300 background verification fee before final joining.
+Training: 2-week unpaid training period before salary starts.
+
+To apply, WhatsApp your resume to +91-87XXXXXXXX
+No formal interview – shortlisting based on resume only.
+Salary released bi-monthly (15th and last day).`
+    };
+
+    // ─── FIREBASE + AUTH ─────────────────────────────────────────────
+
+
+
+    function getStoredAccounts() {
+      return JSON.parse(localStorage.getItem('trustcheck_accounts') || '[]');
+    }
+    function setStoredAccounts(accounts) {
+      localStorage.setItem('trustcheck_accounts', JSON.stringify(accounts));
+    }
+    function getSessionUser() {
+      return JSON.parse(localStorage.getItem('trustcheck_session_user') || 'null');
+    }
+    function setSessionUser(user) {
+      localStorage.setItem('trustcheck_session_user', JSON.stringify(user));
+    }
+    function showAuthMessage(message) {
+      const el = document.getElementById('authMessage');
+      el.textContent = message;
+      el.style.display = 'block';
+      setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+    }
+
+    function normalizeEmail(value) {
+      return String(value || '').trim().toLowerCase();
+    }
+    function clearAuthMessage() {
+      const el = document.getElementById('authMessage');
+      el.textContent = '';
+      el.style.display = 'none';
+    }
+    function switchAuthTab(tab) {
+      document.getElementById('loginTabBtn').classList.toggle('active', tab === 'login');
+      document.getElementById('signupTabBtn').classList.toggle('active', tab === 'signup');
+      document.getElementById('loginPanel').classList.toggle('active', tab === 'login');
+      document.getElementById('signupPanel').classList.toggle('active', tab === 'signup');
+      clearAuthMessage();
+    }
+    function updateUserPill() {
+      const user = getSessionUser();
+      const pill = document.getElementById('userPill');
+      const btn = document.getElementById('authActionBtn');
+      const name = document.getElementById('userName');
+      const role = document.getElementById('userRole');
+      const avatar = document.getElementById('userAvatar');
+
+      if (user) {
+        pill.style.display = 'inline-flex';
+        name.textContent = user.name || 'TrustCheck User';
+        role.textContent = user.role || (firebaseReady ? 'Firebase account' : 'Local session');
+        const initials = (user.name || 'TC').split(' ').map(part => part[0]).join('').slice(0, 2).toUpperCase();
+        avatar.textContent = initials || 'TC';
+        btn.textContent = 'Sign Out';
+      } else {
+        pill.style.display = 'none';
+        btn.textContent = 'Sign In';
+      }
+    }
+    function revealSite() {
+      document.getElementById('siteWrapper').classList.remove('site-hidden');
+      document.getElementById('authShell').classList.remove('show');
+      updateUserPill();
+    }
+    function showAuth() {
+      document.getElementById('authShell').classList.add('show');
+      document.getElementById('siteWrapper').classList.add('site-hidden');
+      document.getElementById('authShell').scrollTop = 0;
+      updateUserPill();
+    }
+    async function continueAsGuest() {
+      const guest = { name: 'Guest User', email: '', role: 'Guest access', guest: true };
+      setSessionUser(guest);
+      if (!firebaseReady) {
+        scanHistory = JSON.parse(localStorage.getItem('trustcheck_history') || '[]');
+      }
+      renderHistory();
+      revealSite();
+      showToast('Continuing in guest mode.');
+    }
+
+    function toSessionUser(user, fallbackName, fallbackRole) {
+      return {
+        name: user.displayName || fallbackName || 'TrustCheck User',
+        role: fallbackRole || 'Firebase account',
+        email: user.email || ''
+      };
+    }
+
+    async function ensureUserProfileDocument(user, profile = {}) {
+      if (!firebaseReady || !user || !firebaseDb) return;
+      const payload = {
+        name: profile.name || user.displayName || 'TrustCheck User',
+        role: profile.role || 'Student',
+        email: user.email || '',
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      if (profile.createdAt) payload.createdAt = profile.createdAt;
+      await firebaseDb.collection('users').doc(user.uid).set(payload, { merge: true });
+    }
+
+    async function loadHistoryForUser(user) {
+      if (!firebaseReady || !firebaseDb || !user || user.guest) {
+        scanHistory = JSON.parse(localStorage.getItem('trustcheck_history') || '[]');
+        renderHistory();
+        return;
+      }
+      try {
+        const snap = await firebaseDb
+          .collection('users').doc(user.uid)
+          .collection('scans')
+          .orderBy('timestamp', 'desc')
+          .limit(12)
+          .get();
+
+        scanHistory = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        localStorage.setItem('trustcheck_history', JSON.stringify(scanHistory));
+        renderHistory();
+      } catch (error) {
+        console.error('Failed to load Firestore history:', error);
+        showToast('Could not load cloud history. Using local history.');
+        scanHistory = JSON.parse(localStorage.getItem('trustcheck_history') || '[]');
+        renderHistory();
+      }
+    }
+
+    async function handleSignup() {
+      clearAuthMessage();
+      const name = document.getElementById('signupName').value.trim();
+      const role = document.getElementById('signupRole').value.trim() || 'Student';
+      const email = normalizeEmail(document.getElementById('signupEmail').value);
+      const password = document.getElementById('signupPassword').value.trim();
+
+      if (!name || !email || !password) {
+        showAuthMessage('Please complete name, email, and password to create an account.');
+        return;
+      }
+
+      if (firebaseReady) {
+        try {
+          const cred = await firebaseAuth.createUserWithEmailAndPassword(email, password);
+          await cred.user.updateProfile({ displayName: name });
+          await ensureUserProfileDocument(cred.user, {
+            name,
+            role,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          setSessionUser({ name, role, email });
+          await loadHistoryForUser({ uid: cred.user.uid, guest: false });
+          revealSite();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast('Account created successfully with Firebase.');
+          return;
+        } catch (error) {
+          console.error(error);
+          showAuthMessage(formatFirebaseError(error));
+          return;
+        }
+      }
+
+      const accounts = getStoredAccounts();
+      if (accounts.some(acc => normalizeEmail(acc.email) === email)) {
+        showAuthMessage('An account with this email already exists. Please sign in instead.');
+        switchAuthTab('login');
+        document.getElementById('loginEmail').value = email;
+        return;
+      }
+
+      const user = { name, role, email, password };
+      accounts.push(user);
+      setStoredAccounts(accounts);
+      document.getElementById('loginEmail').value = email;
+      document.getElementById('loginPassword').value = password;
+      setSessionUser({ name, role, email });
+      scanHistory = JSON.parse(localStorage.getItem('trustcheck_history') || '[]');
+      renderHistory();
+      revealSite();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Demo account created successfully.');
+    }
+
+    async function handleLogin() {
+      clearAuthMessage();
+      const email = normalizeEmail(document.getElementById('loginEmail').value);
+      const password = document.getElementById('loginPassword').value.trim();
+
+      if (!email || !password) {
+        showAuthMessage('Please enter both email and password.');
+        return;
+      }
+
+      if (firebaseReady) {
+        try {
+          const cred = await firebaseAuth.signInWithEmailAndPassword(email, password);
+          let role = 'Firebase account';
+          try {
+            const profileDoc = await firebaseDb.collection('users').doc(cred.user.uid).get();
+            if (profileDoc.exists) role = profileDoc.data().role || role;
+          } catch (e) {
+            console.warn('Profile read skipped:', e);
+          }
+          setSessionUser(toSessionUser(cred.user, cred.user.displayName, role));
+          await loadHistoryForUser({ uid: cred.user.uid, guest: false });
+          revealSite();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast('Signed in successfully.');
+          return;
+        } catch (error) {
+          console.error(error);
+          showAuthMessage(formatFirebaseError(error));
+          return;
+        }
+      }
+
+      const account = getStoredAccounts().find(acc => normalizeEmail(acc.email) === email && acc.password === password);
+      if (!account) {
+        showAuthMessage('Account not found. Create a demo account or try again.');
+        return;
+      }
+
+      setSessionUser({ name: account.name, role: account.role, email: account.email });
+      scanHistory = JSON.parse(localStorage.getItem('trustcheck_history') || '[]');
+      renderHistory();
+      revealSite();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Signed in successfully.');
+    }
+
+    async function openAuthFromHeader() {
+      const user = getSessionUser();
+      if (user) {
+        localStorage.removeItem('trustcheck_session_user');
+        if (firebaseReady && firebaseAuth.currentUser) {
+          try { await firebaseAuth.signOut(); } catch (e) { console.warn(e); }
+        }
+        showAuth();
+        switchAuthTab('login');
+        showToast('Signed out.');
+        return;
+      }
+      showAuth();
+      switchAuthTab('login');
+    }
+
+    function formatFirebaseError(error) {
+      const code = error && error.code ? String(error.code) : '';
+      const map = {
+        'auth/email-already-in-use': 'This email is already registered. Please sign in instead.',
+        'auth/invalid-email': 'Please enter a valid email address.',
+        'auth/weak-password': 'Password should be at least 6 characters.',
+        'auth/user-not-found': 'No account found for this email address.',
+        'auth/wrong-password': 'Incorrect password. Please try again.',
+        'auth/invalid-credential': 'Email or password is incorrect.',
+        'auth/network-request-failed': 'Network error. Check your internet connection and try again.'
+      };
+      return map[code] || 'Authentication failed. Please try again.';
+    }
+
+    // ─── TAB SWITCHING ───────────────────────────────────────────────────
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', (i === 0 && tab === 'paste') || (i === 1 && tab === 'company')));
+      document.getElementById('tab-paste').classList.toggle('active', tab === 'paste');
+      document.getElementById('tab-company').classList.toggle('active', tab === 'company');
+    }
+
+    // ─── SAMPLE LOADING ──────────────────────────────────────────────────
+    function loadSample(type) {
+      document.getElementById('jobInput').value = SAMPLES[type];
+      showToast('Sample loaded.');
+    }
+
+    // ─── TOAST ───────────────────────────────────────────────────────────
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    // ─── ERROR ───────────────────────────────────────────────────────────
+    function showError(msg) {
+      const bar = document.getElementById('errorBar');
+      const msgEl = document.getElementById('errorMsg');
+      msgEl.textContent = msg;
+      bar.style.display = 'flex';
+      setTimeout(() => bar.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+    }
+    function hideError() { document.getElementById('errorBar').style.display = 'none'; }
+
+    // ─── GEMINI API CALL ─────────────────────────────────────────────────────
+    async function callGemini(prompt) {
+      const key = "AIzaSyDxGIA2gX5OlHHsWbjsyJE4bMDxtqXoTE4"
+
+      // Try multiple endpoint+model combos — Google changes these often
+      const ATTEMPTS = [
+        { model: 'gemini-2.5-flash', version: 'v1beta' },
+        { model: 'gemini-2.5-flash', version: 'v1' },
+        { model: 'gemini-3-flash-preview', version: 'v1beta' },
+        { model: 'gemini-2.0-flash-001', version: 'v1beta' },
+        { model: 'gemini-1.5-flash', version: 'v1beta' }
+      ];
+
+      const body = JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.2, maxOutputTokens: 1800 }
+      });
+
+      let lastStatus = null;
+      let lastBody = null;
+
+      for (let i = 0; i < ATTEMPTS.length; i++) {
+        let res;
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/${ATTEMPTS[i].version}/models/${ATTEMPTS[i].model}:generateContent`;
+          res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+            body
+          });
+        } catch (netErr) {
+          // Real network failure — no point trying same host again
+          throw new Error(
+            'NETWORK ERROR — fetch() failed completely.\n\n' +
+            'Possible reasons:\n' +
+            '1. Your internet connection is unavailable\n' +
+            '2. A firewall or antivirus is blocking the request\n' +
+            '3. Chrome is blocking mixed or insecure content\n\n' +
+            'Try this: open Chrome → type chrome://flags/#block-insecure-private-network-requests → Disable it → Relaunch Chrome\n\n' +
+            'Or open the Chrome console and check the exact error: F12 → Console'
+          );
+        }
+
+        lastStatus = res.status;
+
+        if (res.status === 200) {
+          const data = await res.json().catch(() => null);
+          if (!data) throw new Error('The response could not be parsed. Please try again.');
+
+          // Check for blocked content
+          if (data.promptFeedback && data.promptFeedback.blockReason) {
+            throw new Error('Content blocked by Gemini: ' + data.promptFeedback.blockReason + '. Please modify the text and try again.');
+          }
+
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) {
+            const reason = data?.candidates?.[0]?.finishReason;
+            if (reason && reason !== 'STOP') throw new Error('Gemini finish reason: ' + reason + '. Please shorten the text and try again.');
+            throw new Error('Gemini returned an empty response. Please try again.');
+          }
+          return text;
+        }
+
+        if (res.status === 400 || res.status === 403) {
+          const b = await res.json().catch(() => ({}));
+          lastBody = b;
+          const m = (b?.error?.message || '').toLowerCase();
+          // These errors won't change with different models — throw immediately
+          if (m.includes('api key') || m.includes('api_key') || m.includes('invalid') || res.status === 403) {
+            throw new Error(
+              'API Key Error (Status ' + res.status + ')\n\n' +
+              'Exact error: ' + (b?.error?.message || 'Unknown') + '\n\n' +
+              'How to fix it:\n' +
+              '1. Visit aistudio.google.com/app/apikey\n' +
+              '2. Click "Create API Key in new project"\n' +
+              '3. Copy the new key\n' +
+              '4. Update it in this app using the "API Key" button at the top'
+            );
+          }
+        }
+
+        if (res.status === 429) {
+          throw new Error('Rate limit reached.\nWait 60 seconds and try again.\nOr create a new API key — it is free.');
+        }
+
+        if (res.status === 404) {
+          // Model not found — try next
+          continue;
+        }
+
+        // Other errors — try next model
+        lastBody = await res.json().catch(() => ({}));
+      }
+
+      // All attempts failed
+      throw new Error(
+        'No Gemini model responded.\n\n' +
+        'Last HTTP status: ' + lastStatus + '\n' +
+        'Last error: ' + (lastBody?.error?.message || 'Unknown') + '\n\n' +
+        'Try this:\n' +
+        '1. Open the Chrome Console (F12)\n' +
+        '2. Check the exact error in the Console tab\n' +
+        '3. If you see "CORS", change the Chrome flag mentioned above\n' +
+        '4. If you see "403/401", regenerate your API key'
+      );
+    }
+
+
+    async function testConnection(btnEl) {
+      hideError();
+
+      try {
+        const btn = btnEl || null;
+        const original = btn ? btn.innerHTML : '';
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Testing connection...';
+        }
+        const raw = await callGemini('Return exactly this JSON only: {"status":"ok"}');
+        if (!raw || !raw.toLowerCase().includes('ok')) {
+          throw new Error('The API connected successfully but returned an unexpected response.');
+        }
+        showToast('API connection successful ✓');
+      } catch (e) {
+        showError(e.message || 'Connection test failed.');
+      } finally {
+        const btn = btnEl || null;
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = 'Test API Connection';
+        }
+      }
+    }
+
+    // ─── MAIN ANALYZE ────────────────────────────────────────────────────
+    async function handleAnalyze(btnEl) {
+      const text = document.getElementById('jobInput').value.trim();
+      if (text.length < 30) { showError('Paste some job post text first (minimum 30 characters).'); return; }
+      hideError();
+      await runAnalysis(text, 'job', btnEl);
+    }
+
+    async function handleCompanyAnalyze(btnEl) {
+      const company = document.getElementById('companyInput').value.trim();
+      if (!company) { showError('Enter a company name or recruiter name.'); return; }
+      const ctx = document.getElementById('companyContext').value.trim();
+      const combined = `Company/Recruiter: ${company}\n\nAdditional Context:\n${ctx || 'No additional context provided.'}`;
+      hideError();
+      await runAnalysis(combined, 'company', btnEl);
+    }
+
+    async function runAnalysis(text, mode, btnEl) {
+      const btn = btnEl || document.getElementById(mode === 'job' ? 'analyzeBtn' : 'analyzeCompanyBtn');
+      const originalBtnHTML = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<div class="loader-dots"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div>&nbsp; Analyzing opportunity...`;
+      }
+      document.getElementById('resultSection').style.display = 'none';
+
+      const prompt = mode === 'job' ? buildJobPrompt(text) : buildCompanyPrompt(text);
+
+      try {
+        const raw = await callGemini(prompt);
+        const clean = raw.replace(/```json|```/gi, '').trim();
+        const jsonMatch = clean.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('Gemini did not return a valid response. Please try again.');
+        const result = JSON.parse(jsonMatch[0]);
+        currentResult = { ...result, analysisSource: 'Gemini AI response', originalText: text, timestamp: Date.now() };
+        renderResult(currentResult);
+        saveToHistory(currentResult);
+        showToast('Analysis complete.');
+      } catch (e) {
+        const fallbackResult = analyzeLocally(text, mode);
+        currentResult = { ...fallbackResult, analysisSource: 'Structured fallback analysis', originalText: text, timestamp: Date.now() };
+        renderResult(currentResult);
+        saveToHistory(currentResult);
+        showToast('Fallback analysis completed.');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = originalBtnHTML;
+        }
+      }
+    }
+
+
+    function analyzeLocally(text, mode) {
+      const src = String(text || '');
+      const lower = src.toLowerCase();
+      const redFlags = [];
+      const greenFlags = [];
+      let riskScore = 18;
+
+      const pushRed = (cond, msg, points) => { if (cond) { redFlags.push(msg); riskScore += points; } };
+      const pushGreen = (cond, msg, points) => { if (cond) { greenFlags.push(msg); riskScore -= points; } };
+
+      pushRed(/registration fee|training fee|processing fee|security deposit|refundable fee|verification fee|pay\s?₹|pay rs|fees? before joining|joining fee|deposit/i.test(src), 'Money is being requested before joining.', 28);
+      pushRed(/whatsapp|telegram/i.test(src), 'The hiring process moved to WhatsApp or Telegram.', 10);
+      pushRed(/urgent|limited slots|today only|immediate joining|hurry|apply now/i.test(src), 'Pressure tactics are being used to rush the applicant.', 10);
+      pushRed(/no experience needed|no interview|guaranteed income|Private guaranteed|daily payment|earn .*per week|work from home/i.test(src), 'The offer looks unusually easy or unrealistic.', 18);
+      pushRed(/aadhaar|aadhar|pan card|bank account|otp|cvv|upi pin|password/i.test(src), 'Sensitive personal data is being requested.', 20);
+      pushRed(/gmail\.com|yahoo\.com|outlook\.com/i.test(src) && mode === 'company', 'A generic email may be used instead of an official company domain.', 10);
+      pushRed(/not registered anywhere|unknown company|startup hub|quickearn|limited seats/i.test(src), 'The company legitimacy looks doubtful.', 10);
+
+      pushGreen(/no application fee|we will never ask for money|official website|careers\.|linkedin|interview process|technical round|hr round/i.test(src), 'A normal hiring process structure is mentioned.', 15);
+      pushGreen(/bengaluru|hybrid|full-time|responsibilities|requirements|experience/i.test(src), 'The job description is reasonably detailed.', 8);
+      pushGreen(/company website|registered office|gst|cin|official mail/i.test(src), 'There are some legitimacy signals present.', 10);
+
+      riskScore = Math.max(0, Math.min(100, riskScore));
+
+      let verdict = 'SUSPICIOUS';
+      if (riskScore >= 70) verdict = 'SCAM';
+      else if (riskScore <= 30) verdict = 'SAFE';
+
+      const riskBreakdown = mode === 'job'
+        ? {
+          moneyRequest: /fee|deposit|registration|verification fee/i.test(src) ? 85 : 10,
+          urgencyTactics: /urgent|today only|limited slots|hurry/i.test(src) ? 75 : 15,
+          dataRequest: /aadhaar|aadhar|pan|bank|otp|upi pin|password/i.test(src) ? 80 : 10,
+          salaryRealism: /guaranteed income|earn .*week|earn .*day|no experience needed/i.test(src) ? 78 : 25,
+          contactLegitimacy: /whatsapp|telegram|gmail\.com|yahoo\.com/i.test(src) ? 70 : 25
+        }
+        : {
+          companyRegistration: /registered office|gst|cin/i.test(src) ? 20 : 65,
+          onlinePresence: /website|linkedin|careers\./i.test(src) ? 25 : 60,
+          contactAuthenticity: /gmail\.com|yahoo\.com|whatsapp|telegram/i.test(src) ? 72 : 28,
+          processLegitimacy: /interview|assessment|technical round|hr round/i.test(src) ? 20 : 62,
+          offerRealism: /guaranteed income|no interview|no experience/i.test(src) ? 80 : 30
+        };
+
+      const verdictHeadline = verdict === 'SCAM'
+        ? 'High scam risk detected'
+        : verdict === 'SAFE'
+          ? 'Mostly legitimate signals found'
+          : 'Proceed carefully — mixed signals found';
+
+      const tagline = verdict === 'SCAM'
+        ? 'This post shows multiple classic job-scam patterns.'
+        : verdict === 'SAFE'
+          ? 'The offer looks mostly normal, but you should still verify it independently.'
+          : 'Some signals look credible, but several details still need verification.';
+
+      const nextSteps = verdict === 'SCAM'
+        ? ['Do not send any money.', 'Do not share personal documents.', 'Verify through the official website or LinkedIn.']
+        : verdict === 'SAFE'
+          ? ['Cross-check with the official company careers page.', 'Verify the recruiter email domain.', 'Ask for interview details in writing.']
+          : ['Ask the recruiter to contact you from an official email.', 'Verify the company website and LinkedIn profile.', 'Avoid any fee or payment request.'];
+
+      const fullAnalysis = `${redFlags.length ? 'Major concerns: ' + redFlags.join(' ') : 'No major red flags were detected.'} ${greenFlags.length ? 'Positive signals: ' + greenFlags.join(' ') : ''}`;
+
+      return { riskScore, verdict, verdictHeadline, tagline, riskBreakdown, redFlags, greenFlags, nextSteps, fullAnalysis };
+    }
+
+    function buildJobPrompt(text) {
+      return `You are an expert job scam investigator. Analyze the following job post, offer letter, internship listing, or recruiter message.
+
+INPUT:
+"""
+${text}
+"""
+
+Respond ONLY with valid JSON:
+{
+  "riskScore": <integer 0-100>,
+  "verdict": "<SAFE | SUSPICIOUS | SCAM>",
+  "verdictHeadline": "<clear English verdict headline, max 8 words>",
+  "tagline": "<one concise English sentence about the opportunity>",
+  "redFlags": ["<red flag specific to this content>", "..."],
+  "greenFlags": ["<positive signal specific to this content>", "..."],
+  "riskBreakdown": {
+    "moneyRequest": <0-100>,
+    "urgencyTactics": <0-100>,
+    "dataRequest": <0-100>,
+    "salaryRealism": <0-100>,
+    "contactLegitimacy": <0-100>
+  },
+  "fullAnalysis": "<3-4 sentence English analysis referencing the actual content>",
+  "nextSteps": ["<practical next step 1>", "<practical next step 2>", "<practical next step 3>"]
+}
+
+Rules:
+- riskScore: 0-30 = SAFE, 31-65 = SUSPICIOUS, 66-100 = SCAM
+- Be specific and reference actual content from the submission
+- redFlags: include only issues actually present (max 6)
+- greenFlags: include only positives actually present (max 4)
+- riskBreakdown scores: 0 = no concern, 100 = maximum concern`;
+    }
+
+    function buildCompanyPrompt(text) {
+      return `You are an expert job scam investigator. Analyze this company or recruiter for legitimacy.
+
+INPUT:
+"""
+${text}
+"""
+
+Respond ONLY with valid JSON:
+{
+  "riskScore": <integer 0-100>,
+  "verdict": "<SAFE | SUSPICIOUS | SCAM>",
+  "verdictHeadline": "<clear English verdict headline, max 8 words>",
+  "tagline": "<one concise English sentence about this company or recruiter>",
+  "redFlags": ["<red flag specific to this entity>", "..."],
+  "greenFlags": ["<positive signal>", "..."],
+  "riskBreakdown": {
+    "companyRegistration": <0-100>,
+    "onlinePresence": <0-100>,
+    "contactAuthenticity": <0-100>,
+    "processLegitimacy": <0-100>,
+    "offerRealism": <0-100>
+  },
+  "fullAnalysis": "<3-4 sentence English analysis referencing the actual details provided>",
+  "nextSteps": ["<practical next step 1>", "<practical next step 2>", "<practical next step 3>"]
+}`;
+    }
+
+    // ─── RENDER RESULT ───────────────────────────────────────────────────
+    function renderResult(r) {
+      const score = Math.min(100, Math.max(0, r.riskScore || 0));
+      const verdict = r.verdict || 'SUSPICIOUS';
+
+      const palette = {
+        SAFE: { main: '#30D158', bg: 'rgba(48,209,88,0.1)', border: 'rgba(48,209,88,0.2)', label: 'SAFE', emoji: '✓' },
+        SUSPICIOUS: { main: '#FF9F0A', bg: 'rgba(255,159,10,0.1)', border: 'rgba(255,159,10,0.2)', label: 'SUSPICIOUS', emoji: '⚠' },
+        SCAM: { main: '#FF2D55', bg: 'rgba(255,45,85,0.1)', border: 'rgba(255,45,85,0.2)', label: 'SCAM', emoji: '✕' }
+      };
+      const p = palette[verdict] || palette.SUSPICIOUS;
+
+      // Hero
+      const hero = document.getElementById('resultHero');
+      hero.style.background = p.bg;
+      hero.style.border = `1px solid ${p.border}`;
+
+      // Gauge
+      const circumference = 2 * Math.PI * 50; // 314.16
+      const offset = circumference - (score / 100) * circumference;
+      const fill = document.getElementById('gaugeFill');
+      fill.style.stroke = p.main;
+      fill.style.strokeDashoffset = circumference;
+      setTimeout(() => { fill.style.strokeDashoffset = offset; }, 100);
+
+      const numEl = document.getElementById('gaugeNum');
+      numEl.style.color = p.main;
+      let cur = 0;
+      const step = () => { cur = Math.min(cur + 3, score); numEl.textContent = cur; if (cur < score) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+
+      // Badge
+      const badge = document.getElementById('resultBadge');
+      badge.style.color = p.main;
+      badge.style.borderColor = p.main;
+      badge.style.background = p.bg;
+      document.getElementById('badgeDot').style.color = p.main;
+      document.getElementById('badgeText').textContent = p.emoji + ' ' + p.label;
+
+      document.getElementById('resultVerdict').textContent = r.verdictHeadline || verdict;
+      document.getElementById('resultVerdict').style.color = p.main;
+      document.getElementById('resultTagline').textContent = r.tagline || '';
+
+      const topRisk = Object.entries(r.riskBreakdown || {}).sort((a, b) => (b[1] || 0) - (a[1] || 0))[0];
+      const topRiskLabelMap = {
+        moneyRequest: 'Upfront payment request',
+        urgencyTactics: 'Pressure or urgency',
+        dataRequest: 'Sensitive data exposure',
+        salaryRealism: 'Unrealistic compensation',
+        contactLegitimacy: 'Unverified contact method',
+        companyRegistration: 'Weak business legitimacy',
+        onlinePresence: 'Limited online footprint',
+        contactAuthenticity: 'Questionable recruiter identity',
+        processLegitimacy: 'Unusual hiring process',
+        offerRealism: 'Offer looks unrealistic'
+      };
+      const confidence = score >= 75 || score <= 20 ? 'High' : score >= 55 || score <= 35 ? 'Medium' : 'Moderate';
+      const recommendedAction = verdict === 'SCAM' ? 'Do not proceed' : verdict === 'SUSPICIOUS' ? 'Verify before sharing details' : 'Proceed with normal caution';
+      document.getElementById('kpiThreat').textContent = topRisk ? (topRiskLabelMap[topRisk[0]] || topRisk[0]) : 'No major threat detected';
+      document.getElementById('kpiConfidence').textContent = confidence;
+      document.getElementById('kpiAction').textContent = recommendedAction;
+      document.getElementById('resultSource').textContent = 'Source: ' + (r.analysisSource || 'Gemini AI analysis with structured fallback checks.');
+
+      // Meters
+      const mc = document.getElementById('metersContainer');
+      mc.innerHTML = '';
+      const meters = r.riskBreakdown || {};
+      const meterLabels = {
+        moneyRequest: 'Money Request', urgencyTactics: 'Urgency Tactics',
+        dataRequest: 'Sensitive Data', salaryRealism: 'Salary Realism',
+        contactLegitimacy: 'Contact Legitimacy',
+        companyRegistration: 'Registration', onlinePresence: 'Online Presence',
+        contactAuthenticity: 'Contact Authenticity', processLegitimacy: 'Hiring Process',
+        offerRealism: 'Offer Realism'
+      };
+      Object.entries(meters).forEach(([key, val]) => {
+        const v = Math.min(100, Math.max(0, val || 0));
+        const color = v > 65 ? '#FF2D55' : v > 35 ? '#FF9F0A' : '#30D158';
+        mc.innerHTML += `
+      <div class="meter-row">
+        <div class="meter-label-row">
+          <span class="meter-label">${meterLabels[key] || key}</span>
+          <span class="meter-value" style="color:${color}">${v}</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill" style="width:0%;background:${color}" data-w="${v}%"></div>
+        </div>
+      </div>`;
+      });
+      setTimeout(() => {
+        mc.querySelectorAll('.meter-fill').forEach(el => { el.style.width = el.dataset.w; });
+      }, 200);
+
+      // Red flags
+      const rl = document.getElementById('redFlagsList');
+      rl.innerHTML = '';
+      (r.redFlags || []).forEach(f => {
+        rl.innerHTML += `<div class="flag-item">
+      <div class="flag-icon" style="background:rgba(255,45,85,0.15)">
+        <svg width="10" height="10" viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8" stroke="#FF2D55" stroke-width="1.5" stroke-linecap="round"/><line x1="8" y1="2" x2="2" y2="8" stroke="#FF2D55" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <span>${f}</span>
+    </div>`;
+      });
+      if (!r.redFlags?.length) rl.innerHTML = '<div class="flag-item" style="color:var(--text3)">No red flags found</div>';
+
+      // Green flags
+      const gl = document.getElementById('greenFlagsList');
+      gl.innerHTML = '';
+      (r.greenFlags || []).forEach(f => {
+        gl.innerHTML += `<div class="flag-item">
+      <div class="flag-icon" style="background:rgba(48,209,88,0.15)">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5l2.5 2.5 3.5-4" stroke="#30D158" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      </div>
+      <span>${f}</span>
+    </div>`;
+      });
+      if (!r.greenFlags?.length) gl.innerHTML = '<div class="flag-item" style="color:var(--text3)">No positive signals found</div>';
+
+      // Full analysis
+      document.getElementById('fullAnalysis').innerHTML = (r.fullAnalysis || '').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+      // Next steps
+      const tg = document.getElementById('tipsGrid');
+      tg.innerHTML = '';
+      (r.nextSteps || ['Report it', 'Block the sender', 'Warn others']).forEach((tip, i) => {
+        tg.innerHTML += `<div class="tip-card">
+      <span class="tip-num">0${i + 1}</span>
+      <div class="tip-text">${tip}</div>
+    </div>`;
+      });
+
+      document.getElementById('resultSection').style.display = 'block';
+      document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+
+    // ─── HISTORY ─────────────────────────────────────────────────────────
+    async function saveToHistory(result) {
+      const entry = {
+        score: result.riskScore,
+        verdict: result.verdict,
+        headline: result.verdictHeadline,
+        text: result.originalText,
+        timestamp: result.timestamp
+      };
+
+      scanHistory = [entry, ...scanHistory.filter(item => item.timestamp !== entry.timestamp)].slice(0, 12);
+      localStorage.setItem('trustcheck_history', JSON.stringify(scanHistory));
+      renderHistory();
+
+      const user = getSessionUser();
+      if (firebaseReady && firebaseDb && firebaseAuth.currentUser && user && !user.guest) {
+        try {
+          await firebaseDb
+            .collection('users').doc(firebaseAuth.currentUser.uid)
+            .collection('scans').doc(String(entry.timestamp))
+            .set(entry, { merge: true });
+        } catch (error) {
+          console.error('Failed to save cloud history:', error);
+          showToast('Saved locally. Cloud sync failed this time.');
+        }
+      }
+    }
+
+    function renderHistory() {
+      const grid = document.getElementById('historyGrid');
+      if (!scanHistory.length) {
+        grid.innerHTML = '<div class="empty-history">No scans yet.<br>Paste a job post above to start scanning!</div>';
+        return;
+      }
+      grid.innerHTML = scanHistory.map(h => {
+        const cls = h.verdict?.toLowerCase() || 'suspicious';
+        const colors = { safe: '#30D158', suspicious: '#FF9F0A', scam: '#FF2D55' };
+        const col = colors[cls] || '#FF9F0A';
+        const ago = timeAgo(h.timestamp);
+        return `<div class="history-item ${cls}" onclick="showHistoryItem(${h.timestamp})">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="history-score" style="color:${col}">${h.score}</span>
+        <span class="history-verdict" style="color:${col}">${h.verdict}</span>
+      </div>
+      <div class="history-text">${h.headline || h.text}</div>
+      <div class="history-time">${ago}</div>
+    </div>`;
+      }).join('');
+    }
+
+    function showHistoryItem(ts) {
+      const item = scanHistory.find(h => Number(h.timestamp) === Number(ts));
+      if (!item) return;
+      document.getElementById('jobInput').value = item.text || '';
+      switchTab('paste');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Loaded from history. Analyze it again anytime.');
+    }
+
+    async function clearHistory() {
+      if (!scanHistory.length) return;
+      scanHistory = [];
+      localStorage.removeItem('trustcheck_history');
+      renderHistory();
+
+      const user = getSessionUser();
+      if (firebaseReady && firebaseDb && firebaseAuth.currentUser && user && !user.guest) {
+        try {
+          const snap = await firebaseDb.collection('users').doc(firebaseAuth.currentUser.uid).collection('scans').get();
+          const batch = firebaseDb.batch();
+          snap.forEach(doc => batch.delete(doc.ref));
+          await batch.commit();
+        } catch (error) {
+          console.error('Failed to clear cloud history:', error);
+          showToast('Local history cleared, but cloud history could not be cleared.');
+          return;
+        }
+      }
+
+      showToast('History cleared successfully.');
+    }
+
+    function timeAgo(ts) {
+      const diff = Date.now() - ts;
+      const min = Math.floor(diff / 60000);
+      if (min < 1) return 'Just now';
+      if (min < 60) return `${min} minute${min === 1 ? '' : 's'} ago`;
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return `${hr} hours ago`;
+      return `${Math.floor(hr / 24)} days ago`;
+    }
+
+    // ─── ACTIONS ─────────────────────────────────────────────────────────
+    function copyResult() {
+      if (!currentResult) return;
+      const text = `TrustCheck AI — Scam Scan Report
+Score: ${currentResult.riskScore}/100 — ${currentResult.verdict}
+${currentResult.verdictHeadline}
+${currentResult.tagline}
+
+Red Flags: ${(currentResult.redFlags || []).join(', ')}
+Green Flags: ${(currentResult.greenFlags || []).join(', ')}
+
+Analysis: ${currentResult.fullAnalysis}
+
+Gemini + Local Fallback AI | TrustCheck AI`;
+      navigator.clipboard.writeText(text).then(() => showToast('Report copied successfully.'));
+    }
+
+    function shareResult() {
+      if (!currentResult) return;
+      const text = `I scanned a job post with TrustCheck AI!\nRisk Score: ${currentResult.riskScore}/100 — ${currentResult.verdict}\n${currentResult.verdictHeadline}\n\n#TrustCheckAI #JobScam #SafeHiring`;
+      if (navigator.share) {
+        navigator.share({ title: 'TrustCheck AI Scan Result', text });
+      } else {
+        navigator.clipboard.writeText(text).then(() => showToast('Share text copied.'));
+      }
+    }
+
+    function newScan() {
+      document.getElementById('resultSection').style.display = 'none';
+      document.getElementById('jobInput').value = '';
+      hideError();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+
+
+    ['loginEmail', 'loginPassword'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('keydown', e => {
+          if (e.key === 'Enter') handleLogin();
+        });
+      }
+    });
+    ['signupName', 'signupRole', 'signupEmail', 'signupPassword'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('keydown', e => {
+          if (e.key === 'Enter') handleSignup();
+        });
+      }
+    });
+
+    // ─── INIT ─────────────────────────────────────────────────────────────
+
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig2 = {
+      apiKey: "AIzaSyAff-u_ixR-7xLedkYugmpuF6xwpGFZIqM",
+      authDomain: "trustcheck-ai-1333e.firebaseapp.com",
+      projectId: "trustcheck-ai-1333e",
+      storageBucket: "trustcheck-ai-1333e.firebasestorage.app",
+      messagingSenderId: "21828478543",
+      appId: "1:21828478543:web:379733cb13b0c00324ec3a"
+    };
+
+    const app = initializeApp(firebaseConfig2);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+
+    window.auth = auth;
+    window.db = db;
+
+
+    window.googleLogin = async function () {
+      try {
+        const provider = new GoogleAuthProvider();
+        const result = await signInWithPopup(auth, provider);
+
+        const user = result.user;
+
+        showToast("Google Login Successful 🔥");
+        document.getElementById("userName").textContent = user.displayName || user.email;
+
+        setSessionUser({
+          uid: user.uid,
+          name: user.displayName || user.email
+        });
+
+        revealSite();
+        loadHistoryForUser({ uid: user.uid, guest: false });
+
+      } catch (error) {
+        alert(error.message);
+      }
+    };
+
+    // 🔥 LOGIN FUNCTION
+    window.handleLogin = async function () {
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPassword").value;
+
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        showToast("Login Successful 🔥");
+
+        const user = userCredential.user;
+
+        setSessionUser({
+          uid: user.uid,
+          name: user.email
+        });
+
+        revealSite();
+
+        loadHistoryForUser({ uid: user.uid, guest: false });
+
+      } catch (error) {
+        alert(error.message);
+      }
+    };
+
+    // 🔥 SIGNUP FUNCTION
+    window.handleSignup = async function () {
+      const email = document.getElementById("signupEmail").value;
+      const password = document.getElementById("signupPassword").value;
+
+      try {
+        await createUserWithEmailAndPassword(auth, email, password);
+        alert("Account Created 🚀");
+      } catch (error) {
+        alert(error.message);
+      }
+    };
+  </script>
+</body>
+
+</html>
